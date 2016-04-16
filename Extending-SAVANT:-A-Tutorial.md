@@ -222,11 +222,11 @@ In addition, as stated earlier we require clutils to be present to support the p
 
 	CXXFLAGS=”-Wall -ggdb3” ./configure –with-clutils=<your clutils dir> --prefix=<your installation dir>
 
-	Finally we need to build the system.  This is done by issuing the following command:
+Finally we need to build the system.  This is done by issuing the following command:
 
 	make install
 
-	This should build the entire system, and install the plugin library in the appropriate directory.
+This should build the entire system, and install the plugin library in the appropriate directory.
 
 ## Step 5 – Execution
 The final step is to execute the plugin.  Change to the directory you installed scram to.  Make sure that the SAVANTROOT environment variable has been correctly set to point to this directory.  If the plugin is not located in a directory in the LD_LIBRARY path, it's necessary to pass the location of the plugin directory to scram using the SAVANT_PLUGIN_PATH environment variable to indicate this.  Finally, we need to tell scram what the name of the plugin is, and what file(s) to process.  Thus, if we want to process the file simple-integer-assign.vhd in the /work/temp directory, we would enter the following command:
