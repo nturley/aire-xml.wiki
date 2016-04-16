@@ -145,8 +145,9 @@ Our default behavior is to add a node to the XML document we're creating, so the
 		bVisited = true;
   	}
 
-	Next, we'll expand the XML generation to the library units.  These are pretty similar in a approach, so we'll only look at changing the two most common, XMLArchitectureDeclaration, and XMLEntityDeclaration.  In the sample code, I've also modified the other library units and XMLProcessStatement.
-	VHDL architecture declarations consist of two parts.  The declaration section consists of signals and other declarations which will be used in the concurrent statement section.  The concurrent statement section consists of processes and other concurrent statements that perform the actions necessary to simulate the system.  In each case we'll want to open a new scope, and also a scope for the architecture declaration itself.  Finally, we don't want to start a new scope unless there's some actual content, so we'll check the list sizes.  Thus our xmlGeneration function for XMLArchitectureDeclaration looks like this:
+Next, we'll expand the XML generation to the library units.  These are pretty similar in a approach, so we'll only look at changing the two most common, XMLArchitectureDeclaration, and XMLEntityDeclaration.  In the sample code, I've also modified the other library units and XMLProcessStatement.
+
+VHDL architecture declarations consist of two parts.  The declaration section consists of signals and other declarations which will be used in the concurrent statement section.  The concurrent statement section consists of processes and other concurrent statements that perform the actions necessary to simulate the system.  In each case we'll want to open a new scope, and also a scope for the architecture declaration itself.  Finally, we don't want to start a new scope unless there's some actual content, so we'll check the list sizes.  Thus our xmlGeneration function for XMLArchitectureDeclaration looks like this:
 
 	if (!bVisited) {
 		// Process the node itself
@@ -168,7 +169,7 @@ Our default behavior is to add a node to the XML document we're creating, so the
 		file.closeScope();
 	}
 	
-	Our xmlGeneration function for entity looks similar, with a few more statements, due to the additional complexity of entity declarations.
+Our xmlGeneration function for entity looks similar, with a few more statements, due to the additional complexity of entity declarations.
 
 	if (!bVisited) {
 		// Process the node itself
@@ -208,14 +209,16 @@ Our default behavior is to add a node to the XML document we're creating, so the
 		file.closeScope();
 	}
 
-Step 4 – Compilation
-	Now that we have completed adding the code to the plugin, the next step is compilation.  The SAVANT extension system uses libtool and automake to create plugins, so it is necessary that the latest versions of these tools be installed on the system the plugin is going to be compiled on.  The plugin interface also relies on clutils, which is available from Clifton Labs via the same cvs archive that SAVANT and this tutorial are located in.  Since SAVANT will not compile without clutils we will assume that this has already been compiled, and installed on the system.
-	The first step in compilation is to generate the configuration script.  From the tutorial root directory type in the following command:
+## Step 4 – Compilation
+Now that we have completed adding the code to the plugin, the next step is compilation.  The SAVANT extension system uses libtool and automake to create plugins, so it is necessary that the latest versions of these tools be installed on the system the plugin is going to be compiled on.  The plugin interface also relies on clutils, which is available from Clifton Labs via the same cvs archive that SAVANT and this tutorial are located in.  Since SAVANT will not compile without clutils we will assume that this has already been compiled, and installed on the system.
+
+The first step in compilation is to generate the configuration script.  From the tutorial root directory type in the following command:
 
 	autoreconf -i
 
-	This will cause the configuration script, and it's support scripts and files to be generated.  Next we need to generate the Makefiles.  When the plugin_creation.pl script was originally run we generated the Makefile.am files, from which the configuration script will generate the Makefiles used to compile the system.  During this step we use CXXFLAGS to enable debugging and warnings by setting it to “-Wall –ggdb3”.
-	In addition, as stated earlier we require clutils to be present to support the plugin interface, thus we also use the parameter –with-clutils=your clutils directory.  Finally, we need to have the completed library installed for SAVANT to load it.  Thus we use –prefix= to indicate where the library should be installed.  The actual directory that the library will be installed into is actually prefix/lib.  (Ex: --prefix=/work/main library installed into /work/main/lib)  This directory can either be in the LD_LIBRARY_PATH environment variable, or we can specify this directory to scram using a command line option, more on this later.   With all this taken into consideration we need to issue the following command at the tutorial root directory:
+This will cause the configuration script, and it's support scripts and files to be generated.  Next we need to generate the Makefiles.  When the plugin_creation.pl script was originally run we generated the Makefile.am files, from which the configuration script will generate the Makefiles used to compile the system.  During this step we use CXXFLAGS to enable debugging and warnings by setting it to “-Wall –ggdb3”.
+
+In addition, as stated earlier we require clutils to be present to support the plugin interface, thus we also use the parameter –with-clutils=your clutils directory.  Finally, we need to have the completed library installed for SAVANT to load it.  Thus we use –prefix= to indicate where the library should be installed.  The actual directory that the library will be installed into is actually prefix/lib.  (Ex: --prefix=/work/main library installed into /work/main/lib)  This directory can either be in the LD_LIBRARY_PATH environment variable, or we can specify this directory to scram using a command line option, more on this later.   With all this taken into consideration we need to issue the following command at the tutorial root directory:
 
 	CXXFLAGS=”-Wall -ggdb3” ./configure –with-clutils=<your clutils dir> --prefix=<your installation dir>
 
@@ -225,13 +228,14 @@ Step 4 – Compilation
 
 	This should build the entire system, and install the plugin library in the appropriate directory.
 
-Step 5 – Execution
-	The final step is to execute the plugin.  Change to the directory you installed scram to.  Make sure that the SAVANTROOT environment variable has been correctly set to point to this directory.  If the plugin is not located in a directory in the LD_LIBRARY path, it's necessary to pass the location of the plugin directory to scram using the SAVANT_PLUGIN_PATH environment variable to indicate this.  Finally, we need to tell scram what the name of the plugin is, and what file(s) to process.  Thus, if we want to process the file simple-integer-assign.vhd in the /work/temp directory, we would enter the following command:
+## Step 5 – Execution
+The final step is to execute the plugin.  Change to the directory you installed scram to.  Make sure that the SAVANTROOT environment variable has been correctly set to point to this directory.  If the plugin is not located in a directory in the LD_LIBRARY path, it's necessary to pass the location of the plugin directory to scram using the SAVANT_PLUGIN_PATH environment variable to indicate this.  Finally, we need to tell scram what the name of the plugin is, and what file(s) to process.  Thus, if we want to process the file simple-integer-assign.vhd in the /work/temp directory, we would enter the following command:
 
 	./scram –plugins libxmlplugin.la /work/simple-integer-assign.vhd
 
-	During execution of scram you should see messages indicating that it is processing the file using the plugin passed and, and then it should generate the XML file, based on the name of the VHDL file passed in.  In this case the name simple-integer-assign.vhd should result in a VHDL file named simple-integer-assign.vhd.xml.  If there are any undefined symbols in the library, these won't be reported until this stage.
+During execution of scram you should see messages indicating that it is processing the file using the plugin passed and, and then it should generate the XML file, based on the name of the VHDL file passed in.  In this case the name simple-integer-assign.vhd should result in a VHDL file named simple-integer-assign.vhd.xml.  If there are any undefined symbols in the library, these won't be reported until this stage.
 
-Hints
-	There are a couple of things to keep in mind when designing your plugin.  First, the base class of the entire plugin is going to be named after whatever you designated the plugin to be.  For example, since the plugin is named XML, the base class is also called XML, and located in XML.hh & XML.cc.  Second, all the AIRE nodes use a common base class to contain lists of nodes, which is then used to derive the specific node lists.  In this example, XMLList is the base class for all the node lists, while XMLIdentifierList is derived from it, and contains identifiers.  
-	Most processing of the AIRE tree will involve processing a node (starting with DesignFile) and then processing it's variables.  Using these two facts, it's much easier to design generic systems, since the general code can be placed in these classes, and more specific code placed in derived classes, following object oriented design methodologies.  
+## Hints
+There are a couple of things to keep in mind when designing your plugin.  First, the base class of the entire plugin is going to be named after whatever you designated the plugin to be.  For example, since the plugin is named XML, the base class is also called XML, and located in XML.hh & XML.cc.  Second, all the AIRE nodes use a common base class to contain lists of nodes, which is then used to derive the specific node lists.  In this example, XMLList is the base class for all the node lists, while XMLIdentifierList is derived from it, and contains identifiers.  
+
+Most processing of the AIRE tree will involve processing a node (starting with DesignFile) and then processing it's variables.  Using these two facts, it's much easier to design generic systems, since the general code can be placed in these classes, and more specific code placed in derived classes, following object oriented design methodologies.  
