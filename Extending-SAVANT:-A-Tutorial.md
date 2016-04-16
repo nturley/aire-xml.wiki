@@ -95,8 +95,11 @@ NOTE:  Some of these variables probably need to be adjusted to work with your de
 Now that the script has created all the files necessary to build a new plugin, we need to make some adjustments to get it all working.  First, open I open the xml_plugin_interface.cc file, and adjust the plugin name.  This is found in the getPluginName function mentioned earlier.  Originally the string was “XML Plugin”, but I didn't feel this was detailed enough, so I changed it to “XML document generation from VHDL plugin”.
 
 Next I adjusted the process_tree function.  This is the interface entry point for the compiler, so unless we add our code to this function, the plugin will do nothing.  You'll notice that the script has generated a comment for us, starting with “TODO:”.  We'll remove that, and replace it with a call to start the XML generation.  Thus replace:
+
     // TODO:  Insert plugin specific code here!
+
 with:
+
     // Start XML generation
     dynamic_cast<XMLDesignFile *>(new_tree)->xmlGeneration();
 	
